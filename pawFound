@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawFound — Lost & Found for Pets</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;1,300;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F3ED;
+    --warm-white: #FDFAF6;
+    --bark: #3D2B1F;
+    --bark-light: #6B4C3B;
+    --amber: #E8813A;
+    --amber-light: #F5A86B;
+    --amber-pale: #FDF0E4;
+    --sage: #7B9E87;
+    --sage-pale: #EAF2EC;
+    --clay: #C96B4A;
+    --sky: #5B8FA8;
+    --sky-pale: #EAF3F8;
+    --error: #C94A4A;
+    --error-pale: #FAEAEA;
+    --success: #4A9C6D;
+    --success-pale: #E8F5EE;
+    --border: rgba(61,43,31,0.12);
+    --shadow: 0 2px 20px rgba(61,43,31,0.08);
+    --shadow-lg: 0 8px 40px rgba(61,43,31,0.14);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--bark);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--bark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot { color: var(--amber); }
+
+  .nav-links { display: flex; gap: 8px; align-items: center; }
+  .nav-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--bark-light);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--cream); }
+  .nav-btn.primary {
+    background: var(--amber);
+    color: white;
+    border-color: var(--amber);
+    font-weight: 500;
+  }
+  .nav-btn.primary:hover { background: var(--clay); border-color: var(--clay); }
+  .nav-btn.active { background: var(--amber-pale); color: var(--amber); border-color: var(--amber); font-weight: 500; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* HERO */
+  .hero {
+    padding: 80px 2rem 60px;
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: var(--amber-pale);
+    color: var(--amber);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(36px, 6vw, 56px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    color: var(--bark);
+  }
+  .hero h1 em { font-style: italic; color: var(--amber); }
+  .hero p {
+    font-size: 17px;
+    color: var(--bark-light);
+    margin-bottom: 40px;
+    line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .btn {
+    padding: 13px 28px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary { background: var(--amber); color: white; border-color: var(--amber); }
+  .btn-primary:hover { background: var(--clay); border-color: var(--clay); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(232,129,58,0.3); }
+  .btn-secondary { background: var(--warm-white); color: var(--bark); border-color: var(--border); }
+  .btn-secondary:hover { background: var(--cream); transform: translateY(-1px); }
+  .btn-outline { background: transparent; color: var(--amber); border-color: var(--amber); }
+  .btn-outline:hover { background: var(--amber-pale); }
+  .btn-sm { padding: 8px 16px; font-size: 13px; }
+  .btn-danger { background: var(--error); color: white; border-color: var(--error); }
+  .btn-success { background: var(--success); color: white; border-color: var(--success); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* STATS */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 40px 2rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--warm-white);
+    margin-bottom: 60px;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 700; color: var(--amber); display: block; }
+  .stat-label { font-size: 13px; color: var(--bark-light); }
+
+  /* FEATURES */
+  .features {
+    max-width: 900px;
+    margin: 0 auto 80px;
+    padding: 0 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .feature-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .feature-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+  .feature-card h3 { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; margin-bottom: 8px; }
+  .feature-card p { font-size: 14px; color: var(--bark-light); line-height: 1.6; }
+
+  /* CONTAINER */
+  .container { max-width: 700px; margin: 0 auto; padding: 40px 2rem 80px; }
+  .container-wide { max-width: 1000px; margin: 0 auto; padding: 40px 2rem 80px; }
+
+  /* PAGE HEADER */
+  .page-header { margin-bottom: 32px; }
+  .page-header h2 { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; margin-bottom: 6px; }
+  .page-header p { color: var(--bark-light); font-size: 15px; }
+
+  /* CARD */
+  .card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 20px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--bark); margin-bottom: 6px; }
+  .label-hint { font-weight: 400; color: var(--bark-light); }
+
+  input[type=text], input[type=email], textarea, select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--bark);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--amber); background: var(--warm-white); }
+  textarea { resize: vertical; min-height: 100px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+  .char-count { font-size: 11px; color: var(--bark-light); text-align: right; margin-top: 4px; }
+  .char-count.warn { color: var(--clay); }
+
+  /* TAG CHIPS */
+  .tags-display { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 28px; }
+  .tag {
+    background: var(--amber-pale);
+    color: var(--amber);
+    border: 1px solid rgba(232,129,58,0.25);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tag.sage { background: var(--sage-pale); color: var(--sage); border-color: rgba(123,158,135,0.25); }
+  .tag.sky { background: var(--sky-pale); color: var(--sky); border-color: rgba(91,143,168,0.25); }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert-success { background: var(--success-pale); color: var(--success); border: 1px solid rgba(74,156,109,0.2); }
+  .alert-error { background: var(--error-pale); color: var(--error); border: 1px solid rgba(201,74,74,0.2); }
+  .alert-info { background: var(--sky-pale); color: var(--sky); border: 1px solid rgba(91,143,168,0.2); }
+  .alert-warn { background: var(--amber-pale); color: var(--amber); border: 1px solid rgba(232,129,58,0.2); }
+
+  /* PET CARDS */
+  .pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; }
+  .pet-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+    cursor: pointer;
+  }
+  .pet-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .pet-card-img {
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    background: var(--cream);
+  }
+  .pet-card-body { padding: 16px; }
+  .pet-card-status {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+  .status-lost { background: var(--error-pale); color: var(--error); }
+  .status-found { background: var(--success-pale); color: var(--success); }
+  .status-pending { background: var(--amber-pale); color: var(--amber); }
+  .status-returned { background: var(--sage-pale); color: var(--sage); }
+
+  .pet-card h4 { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 500; margin-bottom: 4px; }
+  .pet-card-meta { font-size: 12px; color: var(--bark-light); margin-bottom: 10px; }
+  .pet-card-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  /* MATCH CARDS */
+  .match-card {
+    background: var(--warm-white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: border-color 0.15s;
+  }
+  .match-card:hover { border-color: var(--amber); }
+  .match-score {
+    min-width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .score-high { background: var(--success-pale); color: var(--success); }
+  .score-mid { background: var(--amber-pale); color: var(--amber); }
+  .score-low { background: var(--cream); color: var(--bark-light); }
+  .match-info { flex: 1; }
+  .match-info h4 { font-family: 'Fraunces', serif; font-size: 16px; margin-bottom: 4px; }
+  .match-info p { font-size: 13px; color: var(--bark-light); margin-bottom: 8px; }
+
+  /* QUIZ */
+  .quiz-card {
+    background: var(--warm-white);
+    border: 2px solid var(--amber);
+    border-radius: var(--radius);
+    padding: 32px;
+    text-align: center;
+  }
+  .quiz-progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 24px; }
+  .quiz-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.2s;
+  }
+  .quiz-dot.done { background: var(--success); }
+  .quiz-dot.active { background: var(--amber); }
+
+  .quiz-q { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; margin-bottom: 8px; }
+  .quiz-hint { font-size: 13px; color: var(--bark-light); margin-bottom: 24px; }
+
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .quiz-opt {
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--cream);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--bark);
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .quiz-opt:hover { border-color: var(--amber); background: var(--amber-pale); }
+  .quiz-opt.correct { border-color: var(--success); background: var(--success-pale); color: var(--success); }
+  .quiz-opt.wrong { border-color: var(--error); background: var(--error-pale); color: var(--error); }
+  .quiz-opt.selected { border-color: var(--amber); background: var(--amber-pale); }
+
+  /* AUTH */
+  .auth-card {
+    max-width: 420px;
+    margin: 80px auto;
+    padding: 0 2rem;
+  }
+
+  /* ADMIN TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 12px; font-weight: 500; color: var(--bark-light); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--cream); }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    align-items: center;
+  }
+  .filter-bar input, .filter-bar select {
+    width: auto;
+    flex: 1;
+    min-width: 140px;
+    background: var(--warm-white);
+  }
+
+  /* LOADER */
+  .loader {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+  }
+  .loader.dark { border-color: rgba(61,43,31,0.15); border-top-color: var(--amber); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .section-sub { font-size: 14px; color: var(--bark-light); margin-bottom: 24px; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--bark-light);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty h3 { font-family: 'Fraunces', serif; font-size: 20px; color: var(--bark); margin-bottom: 8px; }
+
+  /* STEP INDICATOR */
+  .steps { display: flex; gap: 0; margin-bottom: 32px; }
+  .step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .step::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+  .step:last-child::after { display: none; }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 6px;
+  }
+  .step.done .step-num { background: var(--success); border-color: var(--success); color: white; }
+  .step.active .step-num { background: var(--amber); border-color: var(--amber); color: white; }
+  .step-label { font-size: 11px; color: var(--bark-light); }
+  .step.active .step-label { color: var(--amber); font-weight: 500; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bark);
+    color: white;
+    padding: 14px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    box-shadow: var(--shadow-lg);
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(61,43,31,0.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    padding: 20px;
+    display: none;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--warm-white);
+    border-radius: var(--radius);
+    padding: 32px;
+    max-width: 540px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--bark-light); padding: 4px; }
+
+  /* EXPIRY BADGE */
+  .expiry { font-size: 11px; color: var(--bark-light); }
+  .expiry.urgent { color: var(--clay); font-weight: 500; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    nav { padding: 0 1rem; }
+    .nav-links .nav-btn:not(.primary) { display: none; }
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Paw<span class="logo-dot">Found</span></div>
+  <div class="nav-links" id="navLinks">
+    <button class="nav-btn" onclick="showScreen('browse')">Browse</button>
+    <button class="nav-btn" onclick="showScreen('report-lost')">Lost Pet</button>
+    <button class="nav-btn" onclick="showScreen('report-found')">Found Pet</button>
+    <button class="nav-btn" onclick="showScreen('admin')" id="adminNavBtn" style="display:none">Admin</button>
+    <button class="nav-btn primary" onclick="showScreen('auth')" id="authBtn">Sign In</button>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- SCREEN: HOME -->
+<div class="screen active" id="screen-home">
+  <div class="hero">
+    <span class="hero-tag">AI-Powered Pet Reunions</span>
+    <h1>Reunite lost pets with <em>memory-based</em> matching</h1>
+    <p>Describe what you remember — color, habits, location. Our AI extracts the traits that matter and finds the best matches instantly.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="showScreen('report-lost')">🐾 I Lost My Pet</button>
+      <button class="btn btn-secondary" onclick="showScreen('report-found')">🔍 I Found a Pet</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><span class="stat-num" id="statLost">0</span><span class="stat-label">Active lost reports</span></div>
+    <div class="stat"><span class="stat-num" id="statFound">0</span><span class="stat-label">Found this month</span></div>
+    <div class="stat"><span class="stat-num" id="statReturned">0</span><span class="stat-label">Reunited 🎉</span></div>
+  </div>
+
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--amber-pale)">🧠</div>
+      <h3>Memory-based NLP matching</h3>
+      <p>Describe your pet naturally. We extract traits like "fluffy," "limps on left," "barks at bikes" and match against all reports.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--sage-pale)">🔐</div>
+      <h3>Proof of ownership quiz</h3>
+      <p>Before contact info is shared, claimants answer questions only the real owner would know — generated from your original report.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:var(--sky-pale)">⚡</div>
+      <h3>Instant top-3 matches</h3>
+      <p>The moment you report a found pet, we rank the top 3 lost reports by trait overlap and surface them immediately.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: AUTH -->
+<div class="screen" id="screen-auth">
+  <div class="auth-card">
+    <div class="page-header">
+      <h2>Sign in to PawFound</h2>
+      <p>Enter your email and we'll send a verification code.</p>
+    </div>
+    <div class="card" id="authStep1">
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" id="authEmail" placeholder="you@email.com" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="sendCode()">Send verification code</button>
+    </div>
+    <div class="card" id="authStep2" style="display:none">
+      <div class="alert alert-info">📬 Code sent! Check console (demo mode) — look for: <strong id="demoCode"></strong></div>
+      <div class="form-group">
+        <label>4-digit code</label>
+        <input type="text" id="authCode" placeholder="1234" maxlength="4" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="verifyCode()">Verify & Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: REPORT LOST -->
+<div class="screen" id="screen-report-lost">
+  <div class="container">
+    <div class="page-header">
+      <h2>Report a Lost Pet</h2>
+      <p>The more detail you add, the better our matching works. Write like you'd describe them to a friend.</p>
+    </div>
+    <div id="lostFormAlert"></div>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Pet type</label>
+          <select id="lostType">
+            <option value="">Select type...</option>
+            <option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pet name</label>
+          <input type="text" id="lostName" placeholder="e.g. Biscuit" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Last seen location</label>
+        <input type="text" id="lostLocation" placeholder="e.g. Riverside Park, near the dog fountain" />
+      </div>
+      <div class="form-group">
+        <label>Describe your pet <span class="label-hint">— the more detail, the better</span></label>
+        <textarea id="lostDesc" placeholder="e.g. Golden retriever, fluffy, medium size, blue collar with a bell. Has a small scar above left eye. Knows sit and shake. Gets excited around tennis balls. Limps slightly on back right leg." oninput="updateCharCount('lostDesc','lostDescCount'); extractTagsLive('lostDesc','lostTagsPreview')"></textarea>
+        <div class="char-count" id="lostDescCount">0 / 500</div>
+      </div>
+      <div class="form-group">
+        <label>Detected memory tags</label>
+        <div class="tags-display" id="lostTagsPreview"><span style="font-size:13px;color:var(--bark-light)">Tags appear as you type...</span></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your contact email</label>
+          <input type="email" id="lostContact" placeholder="you@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Collar color</label>
+          <input type="text" id="lostCollar" placeholder="e.g. blue, red, none" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Known tricks or habits <span class="label-hint">used for ownership verification</span></label>
+        <input type="text" id="lostTricks" placeholder="e.g. sits on command, chases squirrels, scared of thunder" />
+      </div>
+      <hr class="divider">
+      <button class="btn btn-primary" onclick="submitLostReport()" id="lostSubmitBtn">🐾 Submit Lost Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: REPORT FOUND -->
+<div class="screen" id="screen-report-found">
+  <div class="container">
+    <div class="page-header">
+      <h2>Report a Found Pet</h2>
+      <p>Describe what you see — we'll instantly match against lost reports.</p>
+    </div>
+    <div id="foundFormAlert"></div>
+
+    <!-- Step indicator -->
+    <div class="steps" id="foundSteps">
+      <div class="step active" id="step1"><div class="step-num">1</div><div class="step-label">Describe</div></div>
+      <div class="step" id="step2"><div class="step-num">2</div><div class="step-label">View matches</div></div>
+      <div class="step" id="step3"><div class="step-num">3</div><div class="step-label">Verify & claim</div></div>
+    </div>
+
+    <!-- Step 1: Form -->
+    <div id="foundStep1">
+      <div class="card">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Animal type</label>
+            <select id="foundType">
+              <option value="">Select...</option>
+              <option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Where found</label>
+            <input type="text" id="foundLocation" placeholder="e.g. Central Park, 5th Ave entrance" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Describe the pet you found</label>
+          <textarea id="foundDesc" placeholder="e.g. Medium golden dog, fluffy, friendly. Blue collar. Limps on back leg. Came right up to me, knows sit." oninput="updateCharCount('foundDesc','foundDescCount'); extractTagsLive('foundDesc','foundTagsPreview')"></textarea>
+          <div class="char-count" id="foundDescCount">0 / 500</div>
+        </div>
+        <div class="form-group">
+          <label>Detected memory tags</label>
+          <div class="tags-display" id="foundTagsPreview"><span style="font-size:13px;color:var(--bark-light)">Tags appear as you type...</span></div>
+        </div>
+        <div class="form-group">
+          <label>Your contact email</label>
+          <input type="email" id="foundContact" placeholder="you@email.com" />
+        </div>
+        <hr class="divider">
+        <button class="btn btn-primary" onclick="submitFoundReport()" id="foundSubmitBtn">🔍 Find Matches</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Matches -->
+    <div id="foundStep2" style="display:none">
+      <div class="section-title">Did you find one of these?</div>
+      <div class="section-sub">Ranked by how many memory tags overlap with your description.</div>
+      <div id="matchResults"></div>
+    </div>
+
+    <!-- Step 3: Quiz -->
+    <div id="foundStep3" style="display:none">
+      <div class="quiz-card" id="quizContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: BROWSE -->
+<div class="screen" id="screen-browse">
+  <div class="container-wide">
+    <div class="page-header">
+      <h2>Browse Reports</h2>
+      <p>All active lost and found reports in your area.</p>
+    </div>
+    <div class="filter-bar">
+      <input type="text" id="filterSearch" placeholder="Search by description..." oninput="renderBrowse()" style="flex:2">
+      <select id="filterType" onchange="renderBrowse()">
+        <option value="">All types</option>
+        <option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option>
+      </select>
+      <select id="filterStatus" onchange="renderBrowse()">
+        <option value="">All status</option>
+        <option value="lost">Lost</option>
+        <option value="found">Found</option>
+        <option value="pending">Pending</option>
+        <option value="returned">Returned</option>
+      </select>
+      <select id="filterLocation" onchange="renderBrowse()">
+        <option value="">All locations</option>
+      </select>
+    </div>
+    <div class="pet-grid" id="browseGrid"></div>
+  </div>
+</div>
+
+<!-- SCREEN: ADMIN -->
+<div class="screen" id="screen-admin">
+  <div class="container-wide">
+    <div class="page-header">
+      <h2>Admin Dashboard</h2>
+      <p>Manage all reports. Password: <code>admin123</code></p>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px" id="adminStats"></div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <strong style="font-size:15px">All Reports</strong>
+        <button class="btn btn-sm btn-outline" onclick="seedDemoData()">+ Seed demo data</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table id="adminTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Status</th><th>Type</th><th>Name/Desc</th><th>Location</th><th>Contact</th><th>Expires</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const DB = {
+  reports: [],
+  nextId: 1,
+  user: null,
+  pendingAuthEmail: null,
+  pendingAuthCode: null,
+  currentFoundId: null,
+  selectedMatchId: null,
+  quizState: null
+};
+
+// ============================================================
+// NLP: EXTRACT TAGS
+// ============================================================
+const COLOR_TAGS = ['black','white','brown','golden','tan','gray','grey','orange','red','blue','cream','spotted','striped','brindle','merle','tabby'];
+const SIZE_TAGS = ['tiny','small','medium','large','big','huge','puppy','kitten','adult','senior','young'];
+const BEHAVIOR_TAGS = ['friendly','shy','aggressive','playful','calm','energetic','barks','meows','bites','limps','scared','nervous','trained','untrained'];
+const BREED_TAGS = ['retriever','labrador','poodle','bulldog','husky','shepherd','beagle','chihuahua','dachshund','terrier','spaniel','siamese','persian','tabby','maine coon'];
+const LOCATION_WORDS = ['park','street','avenue','road','school','mall','cafe','store','yard','garden','beach','river','lake','trail','neighborhood'];
+const TRICK_TAGS = ['sit','stay','shake','fetch','roll','down','come','heel','spin','play dead'];
+const BODY_TAGS = ['fluffy','curly','short hair','long hair','scar','spot','patch','floppy ears','pointed ears','bushy tail','no tail','collar','harness','microchip'];
+
+function extractTags(text) {
+  if (!text || text.length < 3) return [];
+  const lower = text.toLowerCase();
+  const tags = new Set();
+  const allWords = lower.match(/\b\w+\b/g) || [];
+
+  [...COLOR_TAGS, ...SIZE_TAGS, ...BEHAVIOR_TAGS, ...BREED_TAGS, ...LOCATION_WORDS, ...TRICK_TAGS, ...BODY_TAGS].forEach(t => {
+    if (lower.includes(t)) tags.add(t);
+  });
+
+  // Synonyms
+  const synonyms = {
+    'gym': ['pe', 'locker room', 'exercise'], 'golden': ['gold', 'yellow'],
+    'small': ['tiny', 'little', 'petite'], 'large': ['big', 'huge', 'giant'],
+    'friendly': ['gentle', 'sweet', 'loving', 'sociable'],
+    'limps': ['limp', 'limping', 'injured leg', 'hurt paw'],
+    'barks': ['bark', 'barking', 'loud'], 'fluffy': ['furry', 'fuzzy', 'fluffy'],
+    'sit': ['sits', 'sitting'], 'shake': ['shakes', 'paw']
+  };
+  Object.entries(synonyms).forEach(([canonical, syns]) => {
+    if (syns.some(s => lower.includes(s))) tags.add(canonical);
+  });
+
+  return [...tags].slice(0, 12);
+}
+
+function scoreMatch(foundTags, lostReport) {
+  const lostTags = extractTags(lostReport.description + ' ' + (lostReport.tricks || '') + ' ' + (lostReport.collar || ''));
+  if (foundTags.length === 0 || lostTags.length === 0) return 0;
+  const overlap = foundTags.filter(t => lostTags.includes(t));
+  // Weight unique/specific tags higher
+  const specificTags = ['scar','limps','patch','microchip','brindle','merle'];
+  let score = 0;
+  overlap.forEach(t => { score += specificTags.includes(t) ? 3 : 1; });
+  const maxPossible = Math.max(foundTags.length, lostTags.length);
+  return Math.round((score / (maxPossible * 1.5)) * 100);
+}
+
+function extractTagsLive(textareaId, previewId) {
+  const text = document.getElementById(textareaId).value;
+  const tags = extractTags(text);
+  const el = document.getElementById(previewId);
+  if (tags.length === 0) {
+    el.innerHTML = '<span style="font-size:13px;color:var(--bark-light)">Tags appear as you type...</span>';
+    return;
+  }
+  const colors = ['', 'sage', 'sky'];
+  el.innerHTML = tags.map((t, i) => `<span class="tag ${colors[i%3]}">${t}</span>`).join('');
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function sendCode() {
+  const email = document.getElementById('authEmail').value.trim();
+  if (!email || !email.includes('@')) { showToast('Please enter a valid email'); return; }
+  const code = Math.floor(1000 + Math.random() * 9000).toString();
+  DB.pendingAuthEmail = email;
+  DB.pendingAuthCode = code;
+  console.log(`🔐 PawFound auth code for ${email}: ${code}`);
+  document.getElementById('demoCode').textContent = code;
+  document.getElementById('authStep1').style.display = 'none';
+  document.getElementById('authStep2').style.display = 'block';
+  showToast('Code sent! (Check console for demo)');
+}
+
+function verifyCode() {
+  const input = document.getElementById('authCode').value.trim();
+  if (input === DB.pendingAuthCode) {
+    DB.user = { email: DB.pendingAuthEmail, isAdmin: DB.pendingAuthEmail.includes('admin') };
+    updateNav();
+    showScreen('home');
+    showToast(`Welcome, ${DB.user.email.split('@')[0]}!`);
+    document.getElementById('authStep1').style.display = 'block';
+    document.getElementById('authStep2').style.display = 'none';
+    document.getElementById('authEmail').value = '';
+    document.getElementById('authCode').value = '';
+  } else {
+    showToast('Wrong code. Try again!');
+  }
+}
+
+function updateNav() {
+  const btn = document.getElementById('authBtn');
+  const adminBtn = document.getElementById('adminNavBtn');
+  if (DB.user) {
+    btn.textContent = 'Sign Out';
+    btn.onclick = () => { DB.user = null; updateNav(); showToast('Signed out'); showScreen('home'); };
+    if (DB.user.isAdmin) adminBtn.style.display = 'block';
+  } else {
+    btn.textContent = 'Sign In';
+    btn.onclick = () => showScreen('auth');
+    adminBtn.style.display = 'none';
+  }
+}
+
+// ============================================================
+// REPORT LOST
+// ============================================================
+function submitLostReport() {
+  const type = document.getElementById('lostType').value;
+  const desc = document.getElementById('lostDesc').value.trim();
+  const location = document.getElementById('lostLocation').value.trim();
+  const contact = document.getElementById('lostContact').value.trim();
+  const name = document.getElementById('lostName').value.trim();
+  const collar = document.getElementById('lostCollar').value.trim();
+  const tricks = document.getElementById('lostTricks').value.trim();
+
+  const alertEl = document.getElementById('lostFormAlert');
+
+  if (!type) { alertEl.innerHTML = '<div class="alert alert-error">Please select a pet type.</div>'; return; }
+  if (desc.length < 10) { alertEl.innerHTML = '<div class="alert alert-error">Description must be at least 10 characters.</div>'; return; }
+  if (!location) { alertEl.innerHTML = '<div class="alert alert-error">Please enter last seen location.</div>'; return; }
+  if (!contact || !contact.includes('@')) { alertEl.innerHTML = '<div class="alert alert-error">Please enter a valid contact email.</div>'; return; }
+
+  const btn = document.getElementById('lostSubmitBtn');
+  btn.innerHTML = '<span class="loader"></span> Submitting...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    const report = {
+      id: DB.nextId++,
+      status: 'lost',
+      type, name, description: desc, location, contact, collar, tricks,
+      tags: extractTags(desc + ' ' + tricks + ' ' + collar),
+      date: new Date().toISOString(),
+      expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+    };
+    DB.reports.push(report);
+    updateStats();
+    alertEl.innerHTML = `<div class="alert alert-success">✅ Lost report submitted! Report #${report.id}. We'll notify you when a match is found.</div>`;
+    btn.innerHTML = '🐾 Submit Lost Report';
+    btn.disabled = false;
+    document.getElementById('lostDesc').value = '';
+    document.getElementById('lostName').value = '';
+    document.getElementById('lostLocation').value = '';
+    document.getElementById('lostContact').value = '';
+    document.getElementById('lostCollar').value = '';
+    document.getElementById('lostTricks').value = '';
+    document.getElementById('lostTagsPreview').innerHTML = '<span style="font-size:13px;color:var(--bark-light)">Tags appear as you type...</span>';
+    document.getElementById('lostDescCount').textContent = '0 / 500';
+  }, 800);
+}
+
+// ============================================================
+// REPORT FOUND + MATCHING
+// ============================================================
+function submitFoundReport() {
+  const type = document.getElementById('foundType').value;
+  const desc = document.getElementById('foundDesc').value.trim();
+  const location = document.getElementById('foundLocation').value.trim();
+  const contact = document.getElementById('foundContact').value.trim();
+
+  const alertEl = document.getElementById('foundFormAlert');
+
+  if (!type) { alertEl.innerHTML = '<div class="alert alert-error">Please select animal type.</div>'; return; }
+  if (desc.length < 10) { alertEl.innerHTML = '<div class="alert alert-error">Description too short (min 10 chars).</div>'; return; }
+  if (!contact || !contact.includes('@')) { alertEl.innerHTML = '<div class="alert alert-error">Please enter a valid email.</div>'; return; }
+
+  const btn = document.getElementById('foundSubmitBtn');
+  btn.innerHTML = '<span class="loader"></span> Matching...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    const report = {
+      id: DB.nextId++,
+      status: 'found',
+      type, description: desc, location, contact,
+      tags: extractTags(desc),
+      date: new Date().toISOString(),
+      expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+    };
+    DB.reports.push(report);
+    DB.currentFoundId = report.id;
+    updateStats();
+
+    // Find top 3 matches from lost reports of same type
+    const lostReports = DB.reports.filter(r => r.status === 'lost' && (r.type === type || !type));
+    const scored = lostReports.map(r => ({ ...r, score: scoreMatch(report.tags, r) }))
+      .sort((a, b) => b.score - a.score).slice(0, 3);
+
+    renderMatches(scored, report);
+    btn.innerHTML = '🔍 Find Matches';
+    btn.disabled = false;
+    alertEl.innerHTML = '';
+  }, 900);
+}
+
+function renderMatches(matches, foundReport) {
+  document.getElementById('foundStep1').style.display = 'none';
+  document.getElementById('foundStep2').style.display = 'block';
+  setStep(2);
+
+  const el = document.getElementById('matchResults');
+
+  if (matches.length === 0 || matches.every(m => m.score === 0)) {
+    el.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🔍</div>
+        <h3>No strong matches found</h3>
+        <p>Your found report has been saved. We'll notify you if a matching lost report is submitted.</p>
+      </div>
+      <button class="btn btn-secondary" onclick="resetFoundForm()">Report another</button>`;
+    return;
+  }
+
+  el.innerHTML = matches.map((m, i) => {
+    const scoreClass = m.score >= 60 ? 'score-high' : m.score >= 30 ? 'score-mid' : 'score-low';
+    const overlap = foundReport.tags.filter(t => m.tags && m.tags.includes(t));
+    return `
+      <div class="match-card">
+        <div class="match-score ${scoreClass}">${m.score}%</div>
+        <div class="match-info">
+          <h4>${m.name ? m.name + ' — ' : ''}${m.type} · ${m.location}</h4>
+          <p>${m.description.slice(0, 100)}${m.description.length > 100 ? '...' : ''}</p>
+          <div class="tags-display" style="margin-bottom:12px">
+            ${overlap.map(t => `<span class="tag">${t}</span>`).join('')}
+            ${overlap.length === 0 ? '<span style="font-size:12px;color:var(--bark-light)">No tag overlap</span>' : ''}
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="startQuiz(${m.id}, ${DB.currentFoundId})">Yes, this is the one →</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ============================================================
+// PROOF OF OWNERSHIP QUIZ
+// ============================================================
+function startQuiz(lostId, foundId) {
+  const lost = DB.reports.find(r => r.id === lostId);
+  if (!lost) return;
+
+  document.getElementById('foundStep2').style.display = 'none';
+  document.getElementById('foundStep3').style.display = 'block';
+  setStep(3);
+
+  // Generate quiz questions dynamically from lost report data
+  const questions = generateQuizQuestions(lost);
+
+  DB.quizState = {
+    lostId, foundId,
+    questions,
+    current: 0,
+    correct: 0,
+    answers: []
+  };
+
+  renderQuizQuestion();
+}
+
+function generateQuizQuestions(lost) {
+  const questions = [];
+  const tags = lost.tags || [];
+
+  // Q1: Collar color
+  if (lost.collar && lost.collar.length > 0) {
+    const distractors = ['red', 'green', 'purple', 'pink', 'black', 'white', 'yellow', 'orange']
+      .filter(c => !lost.collar.toLowerCase().includes(c)).slice(0, 3);
+    questions.push({
+      q: `What color is ${lost.name || 'the pet'}'s collar?`,
+      hint: 'This was listed in the original report.',
+      correct: lost.collar,
+      options: shuffle([lost.collar, ...distractors.slice(0,3)])
+    });
+  }
+
+  // Q2: Trick or habit
+  if (lost.tricks && lost.tricks.length > 0) {
+    const trickList = lost.tricks.split(/[,\.]/)[0].trim();
+    const distractors = ['plays fetch', 'rolls over', 'high five', 'spins', 'plays dead', 'jumps through hoops']
+      .filter(t => !lost.tricks.toLowerCase().includes(t.toLowerCase())).slice(0, 3);
+    questions.push({
+      q: `What trick or habit does ${lost.name || 'the pet'} have?`,
+      hint: 'Think about what makes this pet unique.',
+      correct: trickList,
+      options: shuffle([trickList, ...distractors.slice(0,3)])
+    });
+  }
+
+  // Q3: Location
+  if (lost.location) {
+    const distractors = ['Central Park', 'Main Street', 'Riverside Drive', 'Oak Avenue', 'Maple Grove', 'Pine Street']
+      .filter(l => !lost.location.toLowerCase().includes(l.toLowerCase())).slice(0, 3);
+    questions.push({
+      q: `Where was ${lost.name || 'the pet'} last seen?`,
+      hint: 'The general area where they went missing.',
+      correct: lost.location,
+      options: shuffle([lost.location, ...distractors.slice(0,3)])
+    });
+  }
+
+  // Q4: Color/appearance from tags
+  const colorTag = tags.find(t => COLOR_TAGS.includes(t));
+  if (colorTag && questions.length < 3) {
+    const colorDistractors = COLOR_TAGS.filter(c => c !== colorTag).slice(0, 3);
+    questions.push({
+      q: `What is ${lost.name || 'the pet'}'s primary color?`,
+      hint: 'Describe their coat or fur color.',
+      correct: colorTag,
+      options: shuffle([colorTag, ...colorDistractors])
+    });
+  }
+
+  // Q5: Size
+  const sizeTag = tags.find(t => SIZE_TAGS.includes(t));
+  if (sizeTag && questions.length < 3) {
+    const sizeDistractors = SIZE_TAGS.filter(s => s !== sizeTag).slice(0, 3);
+    questions.push({
+      q: `How would you describe ${lost.name || 'the pet'}'s size?`,
+      hint: 'Think about their build.',
+      correct: sizeTag,
+      options: shuffle([sizeTag, ...sizeDistractors])
+    });
+  }
+
+  // Always return exactly 3
+  return questions.slice(0, 3);
+}
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function renderQuizQuestion() {
+  const { questions, current, correct } = DB.quizState;
+  const q = questions[current];
+  const el = document.getElementById('quizContainer');
+
+  if (!q) {
+    // All done
+    renderQuizResult();
+    return;
+  }
+
+  const dots = questions.map((_, i) =>
+    `<div class="quiz-dot ${i < current ? 'done' : i === current ? 'active' : ''}"></div>`
+  ).join('');
+
+  el.innerHTML = `
+    <div class="quiz-progress">${dots}</div>
+    <div style="font-size:12px;font-weight:500;color:var(--bark-light);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px">Question ${current+1} of ${questions.length}</div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-hint">${q.hint}</div>
+    <div class="quiz-options" id="quizOpts">
+      ${q.options.map(opt => `<button class="quiz-opt" onclick="answerQuiz('${opt.replace(/'/g,"\\'")}', this)">${opt}</button>`).join('')}
+    </div>
+    <div style="font-size:13px;color:var(--bark-light)">✓ ${correct} correct so far — need 2 out of 3 to pass</div>
+  `;
+}
+
+function answerQuiz(answer, btnEl) {
+  const { questions, current } = DB.quizState;
+  const q = questions[current];
+  const isCorrect = answer.toLowerCase() === q.correct.toLowerCase();
+
+  // Disable all options
+  document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+
+  if (isCorrect) {
+    btnEl.classList.add('correct');
+    DB.quizState.correct++;
+    showToast('✓ Correct!');
+  } else {
+    btnEl.classList.add('wrong');
+    // Show correct
+    document.querySelectorAll('.quiz-opt').forEach(b => {
+      if (b.textContent.trim().toLowerCase() === q.correct.toLowerCase()) b.classList.add('correct');
+    });
+    showToast('✗ Incorrect');
+  }
+
+  DB.quizState.current++;
+  setTimeout(() => {
+    if (DB.quizState.current >= questions.length) {
+      renderQuizResult();
+    } else {
+      renderQuizQuestion();
+    }
+  }, 900);
+}
+
+function renderQuizResult() {
+  const { correct, questions, lostId, foundId } = DB.quizState;
+  const passed = correct >= 2;
+  const el = document.getElementById('quizContainer');
+
+  if (passed) {
+    const lost = DB.reports.find(r => r.id === lostId);
+    const found = DB.reports.find(r => r.id === foundId);
+    if (lost) lost.status = 'pending';
+    if (found) found.status = 'pending';
+    updateStats();
+
+    // "Email" notification
+    console.log(`📧 PawFound — Match confirmed!`);
+    console.log(`  → Owner (${lost?.contact}): "Great news! Someone found your pet. Contact: ${found?.contact}"`);
+    console.log(`  → Finder (${found?.contact}): "You've been verified. Owner contact: ${lost?.contact}"`);
+
+    el.innerHTML = `
+      <div style="font-size:48px;margin-bottom:16px">🎉</div>
+      <div class="section-title">Ownership verified!</div>
+      <p style="color:var(--bark-light);margin:12px 0 20px">You answered ${correct} of ${questions.length} correctly. Contact info has been shared by email (check console for demo).</p>
+      <div class="alert alert-success" style="text-align:left">
+        <div>📧 Both parties have been notified. Check your email to connect with the owner.</div>
+      </div>
+      <div style="margin-top:16px;padding:16px;background:var(--cream);border-radius:var(--radius-sm);font-size:14px">
+        <strong>Owner contact:</strong> ${lost?.contact || '—'}<br>
+        <strong>Status:</strong> Pending reunion 🤞
+      </div>
+      <button class="btn btn-secondary" style="margin-top:20px" onclick="resetFoundForm()">Report another found pet</button>
+    `;
+  } else {
+    el.innerHTML = `
+      <div style="font-size:48px;margin-bottom:16px">❌</div>
+      <div class="section-title">Verification failed</div>
+      <p style="color:var(--bark-light);margin:12px 0 20px">You answered ${correct} of ${questions.length} correctly. We need 2 out of 3 to protect the owner.</p>
+      <div class="alert alert-warn">Contact info has not been shared. If you genuinely found this pet, please contact your local shelter with the report ID.</div>
+      <button class="btn btn-secondary" style="margin-top:20px" onclick="resetFoundForm()">Back to matches</button>
+    `;
+  }
+}
+
+function resetFoundForm() {
+  document.getElementById('foundStep1').style.display = 'block';
+  document.getElementById('foundStep2').style.display = 'none';
+  document.getElementById('foundStep3').style.display = 'none';
+  document.getElementById('foundDesc').value = '';
+  document.getElementById('foundType').value = '';
+  document.getElementById('foundLocation').value = '';
+  document.getElementById('foundContact').value = '';
+  document.getElementById('foundTagsPreview').innerHTML = '<span style="font-size:13px;color:var(--bark-light)">Tags appear as you type...</span>';
+  document.getElementById('foundDescCount').textContent = '0 / 500';
+  document.getElementById('foundFormAlert').innerHTML = '';
+  setStep(1);
+  DB.currentFoundId = null;
+  DB.quizState = null;
+}
+
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById(`step${i}`);
+    el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+  }
+}
+
+// ============================================================
+// BROWSE
+// ============================================================
+function renderBrowse() {
+  const search = document.getElementById('filterSearch').value.toLowerCase();
+  const type = document.getElementById('filterType').value;
+  const status = document.getElementById('filterStatus').value;
+  const location = document.getElementById('filterLocation').value;
+
+  let reports = DB.reports.filter(r => {
+    if (type && r.type !== type) return false;
+    if (status && r.status !== status) return false;
+    if (location && !r.location.toLowerCase().includes(location.toLowerCase())) return false;
+    if (search && !r.description.toLowerCase().includes(search) && !(r.name||'').toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  const grid = document.getElementById('browseGrid');
+  if (reports.length === 0) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🐾</div><h3>No reports found</h3><p>Try adjusting your filters.</p></div>';
+    return;
+  }
+
+  const petEmoji = { Dog:'🐕', Cat:'🐈', Bird:'🐦', Rabbit:'🐇', Other:'🐾' };
+
+  grid.innerHTML = reports.map(r => {
+    const daysLeft = Math.ceil((new Date(r.expires) - Date.now()) / 86400000);
+    const expiryClass = daysLeft < 5 ? 'urgent' : '';
+    return `
+      <div class="pet-card" onclick="showPetDetail(${r.id})">
+        <div class="pet-card-img">${petEmoji[r.type] || '🐾'}</div>
+        <div class="pet-card-body">
+          <span class="pet-card-status status-${r.status}">${r.status}</span>
+          <h4>${r.name || r.type}</h4>
+          <div class="pet-card-meta">📍 ${r.location} · ${timeAgo(r.date)}</div>
+          <div class="pet-card-tags">
+            ${(r.tags||[]).slice(0,4).map(t => `<span class="tag">${t}</span>`).join('')}
+          </div>
+          <div class="expiry ${expiryClass}" style="margin-top:8px">Expires in ${daysLeft} days</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Update location filter options
+  const locations = [...new Set(DB.reports.map(r => r.location.split(',')[0].trim()))].filter(Boolean);
+  const locSel = document.getElementById('filterLocation');
+  const current = locSel.value;
+  locSel.innerHTML = '<option value="">All locations</option>' + locations.map(l => `<option ${l===current?'selected':''}>${l}</option>`).join('');
+}
+
+function showPetDetail(id) {
+  const r = DB.reports.find(x => x.id === id);
+  if (!r) return;
+  const petEmoji = { Dog:'🐕', Cat:'🐈', Bird:'🐦', Rabbit:'🐇', Other:'🐾' };
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-header">
+      <div>
+        <span class="pet-card-status status-${r.status}" style="display:inline-block;margin-bottom:8px">${r.status}</span>
+        <div class="modal-title">${petEmoji[r.type]||'🐾'} ${r.name || r.type} #${r.id}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div style="font-size:14px;color:var(--bark-light);margin-bottom:16px">📍 ${r.location} · ${timeAgo(r.date)}</div>
+    <p style="margin-bottom:16px">${r.description}</p>
+    <div class="tags-display" style="margin-bottom:16px">${(r.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <hr class="divider">
+    <div style="font-size:13px;color:var(--bark-light)">Contact only shared after ownership verification.</div>
+    ${r.status === 'lost' ? `<button class="btn btn-primary" style="margin-top:16px;width:100%" onclick="closeModal();showScreen('report-found')">I found this pet</button>` : ''}
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ============================================================
+// ADMIN
+// ============================================================
+function renderAdmin() {
+  const reports = DB.reports;
+  const stats = {
+    total: reports.length,
+    lost: reports.filter(r => r.status === 'lost').length,
+    found: reports.filter(r => r.status === 'found').length,
+    pending: reports.filter(r => r.status === 'pending').length,
+    returned: reports.filter(r => r.status === 'returned').length
+  };
+
+  document.getElementById('adminStats').innerHTML = [
+    { label: 'Total reports', val: stats.total, color: 'var(--bark)' },
+    { label: 'Active lost', val: stats.lost, color: 'var(--error)' },
+    { label: 'Found', val: stats.found, color: 'var(--success)' },
+    { label: 'Pending', val: stats.pending, color: 'var(--amber)' },
+    { label: 'Reunited 🎉', val: stats.returned, color: 'var(--sage)' }
+  ].map(s => `
+    <div style="background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;text-align:center">
+      <div style="font-family:'Fraunces',serif;font-size:28px;font-weight:700;color:${s.color}">${s.val}</div>
+      <div style="font-size:12px;color:var(--bark-light)">${s.label}</div>
+    </div>`).join('');
+
+  const tbody = document.getElementById('adminTableBody');
+  if (reports.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--bark-light);padding:32px">No reports yet. <a href="#" onclick="seedDemoData()">Seed demo data</a></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = reports.map(r => {
+    const daysLeft = Math.ceil((new Date(r.expires) - Date.now()) / 86400000);
+    return `<tr>
+      <td>#${r.id}</td>
+      <td><span class="pet-card-status status-${r.status}">${r.status}</span></td>
+      <td>${r.type}</td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name||''}${r.name?': ':''}${r.description.slice(0,60)}...</td>
+      <td>${r.location}</td>
+      <td style="font-size:12px">${r.contact||'—'}</td>
+      <td><span class="${daysLeft < 5 ? 'expiry urgent' : 'expiry'}">${daysLeft}d</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        ${r.status !== 'returned' ? `<button class="btn btn-sm btn-success" onclick="adminMarkReturned(${r.id})">✓ Returned</button>` : ''}
+        <button class="btn btn-sm btn-danger" onclick="adminDelete(${r.id})">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function adminMarkReturned(id) {
+  const r = DB.reports.find(x => x.id === id);
+  if (r) { r.status = 'returned'; updateStats(); renderAdmin(); showToast('Marked as returned 🎉'); }
+}
+
+function adminDelete(id) {
+  DB.reports = DB.reports.filter(x => x.id !== id);
+  updateStats();
+  renderAdmin();
+  showToast('Report deleted');
+}
+
+// ============================================================
+// SEED DATA
+// ============================================================
+function seedDemoData() {
+  const demos = [
+    { status:'lost', type:'Dog', name:'Biscuit', description:'Golden retriever, fluffy, medium size. Blue collar with a bell. Has a small scar above left eye. Knows sit and shake. Gets excited around tennis balls. Limps slightly on back right leg.', location:'Riverside Park', contact:'sarah@example.com', collar:'blue', tricks:'sit, shake, fetch' },
+    { status:'lost', type:'Cat', name:'Luna', description:'Small black and white tabby cat. Very shy, indoor cat who escaped. Green eyes. White chest patch. Scared of loud noises. Knows her name.', location:'Oak Street neighborhood', contact:'john@example.com', collar:'pink', tricks:'comes to name' },
+    { status:'lost', type:'Dog', name:'Max', description:'Large brown labrador, friendly and energetic. Red harness, no collar. Barks at bikes. Loves to play fetch. Microchipped. Trained, knows sit, stay, heel.', location:'Central Park East entrance', contact:'mike@example.com', collar:'red harness', tricks:'sit, stay, heel, fetch' },
+    { status:'found', type:'Dog', name:null, description:'Medium golden fluffy dog found near park. Friendly, has blue collar. Limps on back leg. Responded to sit command.', location:'Riverside Park, dog fountain area', contact:'finder@example.com', collar:null, tricks:null },
+    { status:'returned', type:'Cat', name:'Mittens', description:'Orange tabby, friendly, indoor cat. Pink collar. Knows her name.', location:'Maple Grove', contact:'owner@example.com', collar:'pink', tricks:'comes to name' }
+  ];
+
+  demos.forEach(d => {
+    DB.reports.push({
+      id: DB.nextId++,
+      status: d.status,
+      type: d.type,
+      name: d.name,
+      description: d.description,
+      location: d.location,
+      contact: d.contact,
+      collar: d.collar,
+      tricks: d.tricks,
+      tags: extractTags(d.description + ' ' + (d.tricks||'') + ' ' + (d.collar||'')),
+      date: new Date(Date.now() - Math.random() * 7 * 86400000).toISOString(),
+      expires: new Date(Date.now() + 25 * 86400000).toISOString()
+    });
+  });
+
+  updateStats();
+  renderAdmin();
+  renderBrowse();
+  showToast('Demo data seeded!');
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function updateStats() {
+  document.getElementById('statLost').textContent = DB.reports.filter(r => r.status === 'lost').length;
+  document.getElementById('statFound').textContent = DB.reports.filter(r => r.status === 'found').length;
+  document.getElementById('statReturned').textContent = DB.reports.filter(r => r.status === 'returned').length;
+}
+
+function updateCharCount(inputId, countId) {
+  const len = document.getElementById(inputId).value.length;
+  const el = document.getElementById(countId);
+  el.textContent = `${len} / 500`;
+  el.className = 'char-count' + (len > 450 ? ' warn' : '');
+}
+
+function timeAgo(dateStr) {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const hours = Math.floor(diff / 3600000);
+  if (hours < 1) return 'just now';
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours/24)}d ago`;
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+  if (name === 'browse') renderBrowse();
+  if (name === 'admin') renderAdmin();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+
+// Init
+updateStats();
+</script>
+</body>
+</html>
